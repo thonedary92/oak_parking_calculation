@@ -220,7 +220,7 @@ export default function OAKParkingCalculator() {
         {/* Header */}
         <div className="bg-white rounded-xl shadow-2xl overflow-hidden mb-6">
           <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 md:p-8">
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">Oakland Airport Parking vs Ride Calculator</h1>
+            {/* <h1 className="text-3xl md:text-4xl font-bold mb-2">Oakland Airport Parking vs Ride Calculator</h1> */}
             <p className="text-blue-100 text-lg">
               Compare parking costs with Uber/Lyft to find the best option for your trip
             </p>
@@ -472,7 +472,7 @@ export default function OAKParkingCalculator() {
                   }
                   track("booking_click", bookingData)
                   if (analytics) {
-                    console.log('/////',analytics)
+                  console.log(analytics)
                     logEvent(analytics, "booking_click", bookingData)
                   }
                 }}
@@ -488,14 +488,14 @@ export default function OAKParkingCalculator() {
                   <div className="text-white">
                     <h3 className="text-3xl md:text-4xl font-bold mb-2 text-balance">Ready to Book Your Parking?</h3>
                     <p className="text-xl md:text-2xl font-semibold mb-3 text-white/90">
-                      {/* Get Exclusive Discounts & Reserve Your Spot Now! */}
+                      Get Exclusive Discounts & Reserve Your Spot Now!
                     </p>
                     <p className="text-lg text-white/80 mb-4">
-                      {/* Book directly with Oakland Airport for the best rates and guaranteed availability */}
+                      Book directly with Oakland Airport for the best rates and guaranteed availability
                     </p>
                     <div className="inline-flex items-center gap-2 bg-white text-red-600 px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-shadow">
                       <DollarSign size={24} />
-                      {/* Book Now & Save */}
+                      Book Now & Save
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           strokeLinecap="round"
