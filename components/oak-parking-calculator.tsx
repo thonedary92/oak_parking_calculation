@@ -2,12 +2,7 @@
 
 import { useState } from "react"
 import { MapPin, Calendar, Clock, DollarSign, Car, Users } from "lucide-react"
-
-const trackEvent = (eventName: string, eventParams: any) => {
-  if (typeof window !== "undefined" && (window as any).gtag) {
-    ;(window as any).gtag("event", eventName, eventParams)
-  }
-}
+import { track } from "@vercel/analytics"
 
 export default function OAKParkingCalculator() {
   const [zipCode, setZipCode] = useState("")
@@ -169,7 +164,7 @@ export default function OAKParkingCalculator() {
       Economy: calculateParkingFee("Economy", entry, exit),
     }
 
-    trackEvent("zipcode_search", {
+    track("zipcode_search", {
       zipcode: zipCode,
       city: zipData.city,
       state: zipData.state,
@@ -345,7 +340,7 @@ export default function OAKParkingCalculator() {
                 Parking Options at OAK
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {Object.entries(results.parkingFees).map(([name, fee]) => {
+                {Object.entries(results.parkingFees as Record<string, number>).map(([name, fee]) => {
                   const lot = lotRates[name as keyof typeof lotRates]
                   return (
                     <div key={name} className={`${lot.color} border-2 rounded-lg p-5`}>
@@ -423,8 +418,8 @@ export default function OAKParkingCalculator() {
                 <div className="bg-white/20 rounded-lg p-4">
                   <div className="text-sm opacity-90 mb-1">Cheapest Parking</div>
                   <div className="text-2xl font-bold">
-                    {Object.entries(results.parkingFees).sort((a, b) => a[1] - b[1])[0][0]}: $
-                    {Object.entries(results.parkingFees)
+                    {Object.entries(results.parkingFees as Record<string, number>).sort((a, b) => a[1] - b[1])[0][0]}: $
+                    {Object.entries(results.parkingFees as Record<string, number>)
                       .sort((a, b) => a[1] - b[1])[0][1]
                       .toFixed(2)}
                   </div>
@@ -440,11 +435,11 @@ export default function OAKParkingCalculator() {
                   <div className="text-sm opacity-90 mb-1">Overall Best Value</div>
                   <div className="text-2xl font-bold">
                     {Math.min(
-                      ...Object.values(results.parkingFees),
+                      ...Object.values(results.parkingFees as Record<string, number>),
                       results.rideCosts.lyftTwoWay,
                       results.rideCosts.uberTwoWay,
-                    ) === Math.min(...Object.values(results.parkingFees))
-                      ? `Park: $${Math.min(...Object.values(results.parkingFees)).toFixed(2)}`
+                    ) === Math.min(...Object.values(results.parkingFees as Record<string, number>))
+                      ? `Park: $${Math.min(...Object.values(results.parkingFees as Record<string, number>)).toFixed(2)}`
                       : `Ride: $${Math.min(results.rideCosts.lyftTwoWay, results.rideCosts.uberTwoWay).toFixed(2)}`}
                   </div>
                 </div>
@@ -459,7 +454,7 @@ export default function OAKParkingCalculator() {
                 rel="noopener noreferrer"
                 className="block p-8 md:p-10 text-center hover:scale-[1.02] transition-transform duration-300"
                 onClick={() => {
-                  trackEvent("booking_click", {
+                  track("booking_click", {
                     zipcode: zipCode,
                     city: city,
                     state: state,
