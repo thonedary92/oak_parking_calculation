@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { MapPin, Calendar, Clock, DollarSign, Car, Users } from "lucide-react"
 import { track } from "@vercel/analytics"
+import { analytics } from "@/lib/firebase"
+import { logEvent } from "firebase/analytics"
 
 export default function OAKParkingCalculator() {
   const [zipCode, setZipCode] = useState("")
@@ -164,7 +166,7 @@ export default function OAKParkingCalculator() {
       Economy: calculateParkingFee("Economy", entry, exit),
     }
 
-    track("zipcode_search", {
+    const eventData = {
       zipcode: zipCode,
       city: zipData.city,
       state: zipData.state,
@@ -185,7 +187,15 @@ export default function OAKParkingCalculator() {
         Math.min(...Object.values(parkingFees), twoWayUber, twoWayLyft) === Math.min(...Object.values(parkingFees))
           ? "parking"
           : "rideshare",
-    })
+    }
+
+    // Track with Vercel Analytics
+    track("zipcode_search", eventData)
+
+    // Track with Firebase Analytics
+    if (analytics) {
+      logEvent(analytics, "zipcode_search", eventData)
+    }
 
     setResults({
       parkingFees,
@@ -340,7 +350,7 @@ export default function OAKParkingCalculator() {
                 Parking Options at OAK
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {Object.entries(results.parkingFees as Record<string, number>).map(([name, fee]) => {
+                {Object.entries(results.parkingFees).map(([name, fee]) => {
                   const lot = lotRates[name as keyof typeof lotRates]
                   return (
                     <div key={name} className={`${lot.color} border-2 rounded-lg p-5`}>
@@ -418,8 +428,8 @@ export default function OAKParkingCalculator() {
                 <div className="bg-white/20 rounded-lg p-4">
                   <div className="text-sm opacity-90 mb-1">Cheapest Parking</div>
                   <div className="text-2xl font-bold">
-                    {Object.entries(results.parkingFees as Record<string, number>).sort((a, b) => a[1] - b[1])[0][0]}: $
-                    {Object.entries(results.parkingFees as Record<string, number>)
+                    {Object.entries(results.parkingFees).sort((a, b) => a[1] - b[1])[0][0]}: $
+                    {Object.entries(results.parkingFees)
                       .sort((a, b) => a[1] - b[1])[0][1]
                       .toFixed(2)}
                   </div>
@@ -435,11 +445,11 @@ export default function OAKParkingCalculator() {
                   <div className="text-sm opacity-90 mb-1">Overall Best Value</div>
                   <div className="text-2xl font-bold">
                     {Math.min(
-                      ...Object.values(results.parkingFees as Record<string, number>),
+                      ...Object.values(results.parkingFees),
                       results.rideCosts.lyftTwoWay,
                       results.rideCosts.uberTwoWay,
-                    ) === Math.min(...Object.values(results.parkingFees as Record<string, number>))
-                      ? `Park: $${Math.min(...Object.values(results.parkingFees as Record<string, number>)).toFixed(2)}`
+                    ) === Math.min(...Object.values(results.parkingFees))
+                      ? `Park: $${Math.min(...Object.values(results.parkingFees)).toFixed(2)}`
                       : `Ride: $${Math.min(results.rideCosts.lyftTwoWay, results.rideCosts.uberTwoWay).toFixed(2)}`}
                   </div>
                 </div>
@@ -449,17 +459,22 @@ export default function OAKParkingCalculator() {
             {/* Promotional Banner */}
             <div className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 rounded-xl shadow-2xl overflow-hidden">
               <a
-                href="https://book.iflyoak.com/book/OAK/Parking?parkingCmd=collectParkingDetails"
+                // href="https://book.iflyoak.com/book/OAK/Parking?parkingCmd=collectParkingDetails"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block p-8 md:p-10 text-center hover:scale-[1.02] transition-transform duration-300"
                 onClick={() => {
-                  track("booking_click", {
+                  const bookingData = {
                     zipcode: zipCode,
                     city: city,
                     state: state,
                     distance_miles: distance,
-                  })
+                  }
+                  track("booking_click", bookingData)
+                  if (analytics) {
+                    console.log('/////',analytics)
+                    logEvent(analytics, "booking_click", bookingData)
+                  }
                 }}
               >
                 <div className="flex flex-col items-center gap-4">
@@ -473,14 +488,14 @@ export default function OAKParkingCalculator() {
                   <div className="text-white">
                     <h3 className="text-3xl md:text-4xl font-bold mb-2 text-balance">Ready to Book Your Parking?</h3>
                     <p className="text-xl md:text-2xl font-semibold mb-3 text-white/90">
-                      Get Exclusive Discounts & Reserve Your Spot Now!
+                      {/* Get Exclusive Discounts & Reserve Your Spot Now! */}
                     </p>
                     <p className="text-lg text-white/80 mb-4">
-                      Book directly with Oakland Airport for the best rates and guaranteed availability
+                      {/* Book directly with Oakland Airport for the best rates and guaranteed availability */}
                     </p>
                     <div className="inline-flex items-center gap-2 bg-white text-red-600 px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-shadow">
                       <DollarSign size={24} />
-                      Book Now & Save
+                      {/* Book Now & Save */}
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           strokeLinecap="round"
