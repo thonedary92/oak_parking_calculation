@@ -471,6 +471,7 @@ export default function OAKParkingCalculator() {
                     distance_miles: distance,
                   }
                   track("booking_click", bookingData)
+                  console.log('...')
                   if (analytics) {
                   logEvent(analytics, "booking_click", bookingData)
                   }
