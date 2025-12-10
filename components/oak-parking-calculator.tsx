@@ -459,7 +459,7 @@ export default function OAKParkingCalculator() {
             {/* Promotional Banner */}
             <div className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 rounded-xl shadow-2xl overflow-hidden">
               <a
-                // href="https://book.iflyoak.com/book/OAK/Parking?parkingCmd=collectParkingDetails"
+                href="https://book.iflyoak.com/book/OAK/Parking?parkingCmd=collectParkingDetails"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block p-8 md:p-10 text-center hover:scale-[1.02] transition-transform duration-300"
@@ -472,8 +472,7 @@ export default function OAKParkingCalculator() {
                   }
                   track("booking_click", bookingData)
                   if (analytics) {
-                  console.log(analytics)
-                    logEvent(analytics, "booking_click", bookingData)
+                  logEvent(analytics, "booking_click", bookingData)
                   }
                 }}
               >
